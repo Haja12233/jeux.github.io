@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pierre Papier Ciseaux</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            max-width: 800px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+        }
+        
+        .choice-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .choice-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .choice-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+        
+        .result-display {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-weight: 600;
+            font-size: 1.2em;
+            box-shadow: 0 8px 20px rgba(245, 87, 108, 0.3);
+        }
+        
+        .score-display {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+            background: rgba(102, 126, 234, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+        }
+        
+        .score-item {
+            text-align: center;
+        }
+        
+        .score-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .animation-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 30px 0;
+        }
+        
+        .choice-display {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            min-width: 150px;
+        }
+        
+        .vs-text {
+            font-size: 2em;
+            font-weight: bold;
+            color: #f5576c;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        
+        .win-animation {
+            animation: win 0.6s ease;
+        }
+        
+        @keyframes win {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        
+        .reset-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.3);
+        }
+        
+        .reset-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(255, 107, 107, 0.4);
+        }
+        
+        .history {
+            margin-top: 30px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 20px;
+            }
+            
+            .animation-container {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .vs-text {
+                margin: 20px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1 class="text-4xl font-bold text-gray-800 mb-8">🎮 Pierre Papier Ciseaux</h1>
+        
+        <div class="choices-container mb-8">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-6">Choisis ton arme !</h2>
+            <div class="flex justify-center flex-wrap">
+                <button class="choice-btn" onclick="playGame('pierre')">
+                    <img src="https://www.mineraux.fr/wp-content/uploads/2020/12/pierre-meteorite-caracteristiques.jpg" alt="Main fermée représentant une pierre grise avec des détails réalistes" class="w-16 h-16 mx-auto mb-2">
+                    <span class="text-white font-semibold">Pierre</span>
+                </button>
+                
+                <button class="choice-btn" onclick="playGame('papier')">
+                    <img src="https://www.kuenzli-papier.ch/out/pictures/master/product/3/buetten-papiere-handgerissen-buettenraender-hadernhaltig-210-x-297-mm-A4_B1031770005.jpg" alt="Main ouverte représentant une feuille de papier blanc avec des plis réalistes" class="w-16 h-16 mx-auto mb-2">
+                    <span class="text-white font-semibold">Papier</span>
+                </button>
+                
+                <button class="choice-btn" onclick="playGame('ciseaux')">
+                    <img src="https://ma.jumia.is/unsafe/fit-in/500x500/filters:fill(white)/product/23/470505/1.jpg?7647" alt="Deux doigts formant des ciseaux avec des lames métalliques brillantes" class="w-16 h-16 mx-auto mb-2">
+                    <span class="text-white font-semibold">Ciseaux</span>
+                </button>
+            </div>
+        </div>
+        
+        <div class="animation-container">
+            <div class="choice-display">
+                <h3 class="text-lg font-semibold text-gray-700 mb-2">Ton choix</h3>
+                <div id="player-choice"></div>
+            </div>
+            
+            <div class="vs-text">VS</div>
+            
+            <div class="choice-display">
+                <h3 class="text-lg font-semibold text-gray-700 mb-2">Ordinateur</h3>
+                <div id="computer-choice"></div>
+            </div>
+        </div>
+        
+        <div id="result" class="result-display">
+            Prêt à jouer ! Choisis une option.
+        </div>
+        
+        <div class="score-display">
+            <div class="score-item">
+                <h3 class="text-gray-600">Victoires</h3>
+                <div id="wins" class="score-number">0</div>
+            </div>
+            
+            <div class="score-item">
+                <h3 class="text-gray-600">Défaites</h3>
+                <div id="losses" class="score-number">0</div>
+            </div>
+            
+            <div class="score-item">
+                <h3 class="text-gray-600">Égalités</h3>
+                <div id="draws" class="score-number">0</div>
+            </div>
+        </div>
+        
+        <button onclick="resetGame()" class="reset-btn">
+            🔄 Recommencer
+        </button>
+        
+        <div class="history">
+            <h3 class="text-lg font-semibold text-gray-700 mb-3">Historique des parties</h3>
+            <div id="game-history"></div>
+        </div>
+    </div>
+
+    <script>
+        let wins = 0;
+        let losses = 0;
+        let draws = 0;
+        let gameHistory = [];
+        
+        function playGame(playerChoice) {
+            // Choix de l'ordinateur
+            const choices = ['pierre', 'papier', 'ciseaux'];
+            const computerChoice = choices[Math.floor(Math.random() * 3)];
+            
+            // Afficher les choix
+            displayChoice('player-choice', playerChoice);
+            displayChoice('computer-choice', computerChoice);
+            
+            // Déterminer le résultat
+            let result = '';
+            if (playerChoice === computerChoice) {
+                result = 'Égalité !';
+                draws++;
+                document.getElementById('draws').textContent = draws;
+            } else if (
+                (playerChoice === 'pierre' && computerChoice === 'ciseaux') ||
+                (playerChoice === 'papier' && computerChoice === 'pierre') ||
+                (playerChoice === 'ciseaux' && computerChoice === 'papier')
+            ) {
+                result = 'Tu as gagné ! 🎉';
+                wins++;
+                document.getElementById('wins').textContent = wins;
+                document.getElementById('player-choice').classList.add('win-animation');
+            } else {
+                result = 'L\'ordinateur a gagné ! 😢';
+                losses++;
+                document.getElementById('losses').textContent = losses;
+                document.getElementById('computer-choice').classList.add('win-animation');
+            }
+            
+            // Afficher le résultat
+            document.getElementById('result').textContent = result;
+            
+            // Ajouter à l'historique
+            addToHistory(playerChoice, computerChoice, result);
+            
+            // Retirer l'animation après un délai
+            setTimeout(() => {
+                document.getElementById('player-choice').classList.remove('win-animation');
+                document.getElementById('computer-choice').classList.remove('win-animation');
+            }, 600);
+        }
+        
+        function displayChoice(elementId, choice) {
+            const element = document.getElementById(elementId);
+            let html = '';
+            
+            switch(choice) {
+                case 'pierre':
+                    html = '<img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/8df33b07-0683-4cec-a17c-93fceb84f724.png" alt="Main fermée représentant une pierre grise" class="mx-auto">';
+                    break;
+                case 'papier':
+                    html = '<img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/c52993f4-eace-4c9c-ba97-37c39eeae486.png" alt="Main ouverte représentant une feuille de papier blanc" class="mx-auto">';
+                    break;
+                case 'ciseaux':
+                    html = '<img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/cfc2ca8c-f6db-47dd-9a64-2cc3f3763902.png" alt="Deux doigts formant des ciseaux" class="mx-auto">';
+                    break;
+            }
+            
+            html += `<p class="text-sm font-semibold mt-2">${choice.charAt(0).toUpperCase() + choice.slice(1)}</p>`;
+            element.innerHTML = html;
+        }
+        
+        function addToHistory(playerChoice, computerChoice, result) {
+            const historyElement = document.getElementById('game-history');
+            const historyItem = document.createElement('div');
+            historyItem.className = 'history-item';
+            
+            const emoji = result.includes('gagné') ? '✅' : result.includes('perdu') ? '❌' : '⚖️';
+            
+            historyItem.innerHTML = `
+                <span>${playerChoice} vs ${computerChoice}</span>
+                <span>${emoji} ${result}</span>
+            `;
+            
+            historyElement.insertBefore(historyItem, historyElement.firstChild);
+            
+            // Limiter l'historique à 10 parties
+            if (historyElement.children.length > 10) {
+                historyElement.removeChild(historyElement.lastChild);
+            }
+        }
+        
+        function resetGame() {
+            wins = 0;
+            losses = 0;
+            draws = 0;
+            
+            document.getElementById('wins').textContent = '0';
+            document.getElementById('losses').textContent = '0';
+            document.getElementById('draws').textContent = '0';
+            document.getElementById('result').textContent = 'Prêt à jouer ! Choisis une option.';
+            document.getElementById('player-choice').innerHTML = '';
+            document.getElementById('computer-choice').innerHTML = '';
+            document.getElementById('game-history').innerHTML = '';
+            
+            // Réinitialiser l'historique
+            gameHistory = [];
+        }
+        
+        // Animation au chargement de la page
+        document.addEventListener('DOMContentLoaded', function() {
+            const title = document.querySelector('h1');
+            title.style.opacity = '0';
+            title.style.transform = 'translateY(-20px)';
+            
+            setTimeout(() => {
+                title.style.transition = 'all 0.8s ease';
+                title.style.opacity = '1';
+                title.style.transform = 'translateY(0)';
+            }, 200);
+        });
+    </script>
+</body>
+</html>
+
